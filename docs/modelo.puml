@@ -1,4 +1,5 @@
 @startuml
+' {readOnly} = campo final: identidade ou valor que não muda depois de criado.
 ' Modelo de domínio da Entrega 2. Corresponde ao código em
 ' src/main/java/br/ufpb/dcx/poo/biblioteca/{dominio,servico,persistencia}.
 skinparam classAttributeIconSize 0
@@ -53,6 +54,7 @@ package dominio {
   class Reserva {
     - id : String {readOnly}
     - codigoDoItem : String {readOnly}
+    - usuario : Usuario {readOnly}
     - dataDaReserva : LocalDate {readOnly}
     + separar(exemplar : Exemplar)
     + liberarExemplar() : Exemplar
@@ -70,6 +72,8 @@ package dominio {
 
   class Emprestimo {
     - id : String {readOnly}
+    - exemplar : Exemplar {readOnly}
+    - usuario : Usuario {readOnly}
     - dataDoEmprestimo : LocalDate {readOnly}
     - dataPrevistaDeDevolucao : LocalDate {readOnly}
     - dataDaDevolucao : LocalDate
