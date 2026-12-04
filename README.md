@@ -101,3 +101,20 @@ deixou para a equipe estão em [docs/decisoes.md](docs/decisoes.md).
 ## Uso de IA
 
 Veja [DECLARACAO-DE-USO-DE-IA.md](DECLARACAO-DE-USO-DE-IA.md).
+
+
+## Como rodar os testes
+
+No IntelliJ: abra `src/test/java`, clique com o botão direito em `br.ufpb.dcx.poo.biblioteca` e escolha **Run 'Tests in ...'**. Pelo Maven: `mvn -B verify`.
+
+## Como rodar o DemoRelatorios
+
+Abra `src/main/java/br/ufpb/dcx/poo/biblioteca/DemoRelatorios.java` e clique no ▶ ao lado de `main`. A saída mostra os quatro relatórios sobre um acervo pequeno. Os dados são criados na memória e não são gravados.
+
+## Limitações conhecidas
+
+- A persistência é em arquivos de texto simples: não há controle de concorrência entre duas instâncias da biblioteca.
+- `importarItensEmLote` continua sem implementação (fora do escopo desta entrega).
+- A taxa de ocupação considera exemplares RESERVADOS como em circulação.
+- `emprestimosPorCategoria` ignora itens sem categoria ou com categoria em branco.
+- Os relatórios são calculados a cada chamada, sem cache; para acervos grandes isso seria um problema.
