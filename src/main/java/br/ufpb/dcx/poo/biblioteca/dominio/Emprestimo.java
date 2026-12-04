@@ -27,7 +27,7 @@ public final class Emprestimo {
         this.exemplar = Validacao.exigirPresente(exemplar, "exemplar");
         this.usuario = Validacao.exigirPresente(usuario, "usuario");
         this.dataDoEmprestimo = Validacao.exigirPresente(data, "data do emprestimo");
-        this.dataPrevistaDeDevolucao = data.plusDays(EmprestimoService.PRAZO_EM_DIAS);
+        this.dataPrevistaDeDevolucao = calcularPrevisao(data);
     }
 
     /** Recria um empréstimo já existente (usado ao carregar do arquivo). */
@@ -36,6 +36,21 @@ public final class Emprestimo {
         this(id, exemplar, usuario, data);
         if (dataDaDevolucao != null) {
             registrarDevolucao(dataDaDevolucao);
+        }
+    }
+
+    /**
+     * Calcula a data prevista de devolução, ou recusa a data se o prazo não couber no calendário.
+     * É chamada ANTES de qualquer alteração de estado, para que uma data no limite nunca deixe o
+     * sistema pela metade.
+     *
+     * @throws DadosInvalidosException se a data somada ao prazo ultrapassar o intervalo do calendário
+     */
+    public static LocalDate calcularPrevisao(LocalDate data) {
+        try {
+            return data.plusDays(EmprestimoService.PRAZO_EM_DIAS);
+        } catch (java.time.DateTimeException e) {
+            throw new DadosInvalidosException("Data fora do intervalo aceito: " + data);
         }
     }
 

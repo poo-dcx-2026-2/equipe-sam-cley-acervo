@@ -51,6 +51,7 @@ class EmprestimosEmMemoria implements EmprestimoService {
         Validacao.exigirTexto(tombo, "tombo");
         Validacao.exigirTexto(matricula, "matricula");
         Validacao.exigirPresente(data, "data");
+        Emprestimo.calcularPrevisao(data); // recusa datas no limite antes de qualquer mudança
         Exemplar exemplar = registro.exigirExemplar(tombo);
         Usuario usuario = registro.exigirUsuario(matricula);
         if (!usuario.isAtivo()) {

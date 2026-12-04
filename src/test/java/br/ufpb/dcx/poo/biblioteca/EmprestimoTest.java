@@ -203,4 +203,34 @@ class EmprestimoTest {
         assertThrows(DadosInvalidosException.class,
                 () -> biblioteca.emprestimos().emprestar("T-99", "2026001", null));
     }
+
+    @Test
+    @DisplayName("data no limite do calendário é recusada antes de qualquer mudança de estado")
+    void dataNoLimiteNaoDeixaResiduo() throws BibliotecaException {
+        assertThrows(DadosInvalidosException.class,
+                () -> biblioteca.emprestimos().emprestar("T-1", "2026001", java.time.LocalDate.MAX));
+
+        assertEquals(StatusExemplar.DISPONIVEL, biblioteca.acervo().listarExemplares("L1").get(0).status());
+        assertEquals(0, biblioteca.usuarios().buscarUsuario("2026001").emprestimosAtivos());
+        // o contador de ids não andou: o primeiro empréstimo válido ainda é E1
+        assertEquals("E1", biblioteca.emprestimos().emprestar("T-1", "2026001", SEGUNDA));
+    }
+
+    @Test
+    @DisplayName("data no limite não tira o exemplar reservado da fila nem da reserva do usuário")
+    void dataNoLimiteMantemReserva() throws BibliotecaException {
+        biblioteca.emprestimos().emprestar("T-1", "2026001", SEGUNDA);
+        biblioteca.emprestimos().emprestar("T-2", "2026002", SEGUNDA);
+        biblioteca.usuarios().cadastrarUsuario("2026003", "Carla");
+        biblioteca.emprestimos().reservar("L1", "2026003", SEGUNDA);
+        biblioteca.emprestimos().devolver("T-1", SEGUNDA);
+        assertEquals(StatusExemplar.RESERVADO, biblioteca.acervo().listarExemplares("L1").get(0).status());
+
+        assertThrows(DadosInvalidosException.class,
+                () -> biblioteca.emprestimos().emprestar("T-1", "2026003", java.time.LocalDate.MAX));
+
+        assertEquals(StatusExemplar.RESERVADO, biblioteca.acervo().listarExemplares("L1").get(0).status());
+        assertEquals(1, biblioteca.emprestimos().listarReservas("L1").size());
+        assertEquals("2026003", biblioteca.emprestimos().listarReservas("L1").get(0).matricula());
+    }
 }
