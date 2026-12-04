@@ -21,7 +21,7 @@ public class BibliotecaDaEquipe implements Biblioteca {
     private final AcervoEmMemoria acervo = new AcervoEmMemoria(registro);
     private final UsuariosEmMemoria usuarios = new UsuariosEmMemoria(registro);
     private final EmprestimosEmMemoria emprestimos = new EmprestimosEmMemoria(registro);
-    private final RelatoriosNaoImplementados relatorios = new RelatoriosNaoImplementados();
+    private final RelatoriosEmMemoria relatorios = new RelatoriosEmMemoria(registro);
 
     @Override
     public AcervoService acervo() {
